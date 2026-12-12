@@ -42,9 +42,9 @@ namespace Slagfall {
       return 0;
     }
 
-    public List<HeroSave> ToSave() {
-      var list = new List<HeroSave>();
-      foreach (var e in Entries) list.Add(new HeroSave() { id = e.id, level = e.count });
+    public List<InvEntry> ToSave() {
+      var list = new List<InvEntry>();
+      foreach (var e in Entries) list.Add(new InvEntry(e.id, e.count));
       return list;
     }
 
@@ -53,7 +53,7 @@ namespace Slagfall {
       Credits = s.credits;
       TakenPickups = s.takenPickups ?? new List<string>();
       foreach (var hs in s.inv) {
-        if (hs != null) Entries.Add(new InvEntry(hs.id, hs.level));
+        if (hs != null) Entries.Add(new InvEntry(hs.id, hs.count));
       }
     }
   }

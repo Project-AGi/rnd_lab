@@ -25,7 +25,7 @@ namespace Slagfall {
       // Add party units
       foreach (var h in Game.Instance.Party.Members) {
         var u = new BattleUnit();
-        u.Init(h, true);
+        u.Init(h);
         Units.Add(u);
       }
       // Add enemies
@@ -45,8 +45,9 @@ namespace Slagfall {
       Sfx.Play("ui");
     }
 
+    public void Teardown() { Units.Clear(); Log.Clear(); }
     void Update() {
-      if (Game.Instance.State != Game.StateType()) return;
+      if (Game.Instance == null || Game.Instance.State != Game.GameState.Battle) return;
       switch (CurrentPhase) {
         case Phase.TurnOrder:
           AtbGauge += Time.deltaTime * 30f;
@@ -97,7 +98,7 @@ namespace Slagfall {
       if (CommandMenu == "Main") {
         if (Input.GetKeyDown(KeyCode.DownArrow)) SelectedCommand = (SelectedCommand + 1) % 5;
         if (Input.GetKeyDown(KeyCode.UpArrow)) SelectedCommand = (SelectedCommand + 4) % 5;
-        if (Input.GetKeyDown(KeyCode.Enter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
           switch (SelectedCommand) {
             case 0: CommandMenu = "Attack"; SelectedTarget = 0; break;
             case 1: CommandMenu = "Ability"; SelectedAbility = 0; break;
@@ -110,16 +111,16 @@ namespace Slagfall {
       } else if (CommandMenu == "Attack") {
         if (Input.GetKeyDown(KeyCode.DownArrow)) SelectedTarget = (SelectedTarget + 1) % EnemyCount();
         if (Input.GetKeyDown(KeyCode.UpArrow)) SelectedTarget = (SelectedTarget + EnemyCount() - 1) % EnemyCount();
-        if (Input.GetKeyDown(KeyCode.Enter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
           ExecuteAttack(unit, GetEnemyTarget());
         }
-        if (Input.GetKeyDown(KeyCode.BackSpace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
+        if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
       } else if (CommandMenu == "Ability") {
         var abilities = GetAbilities(unit);
         if (abilities.Count > 0) {
           if (Input.GetKeyDown(KeyCode.DownArrow)) SelectedAbility = (SelectedAbility + 1) % abilities.Count;
           if (Input.GetKeyDown(KeyCode.UpArrow)) SelectedAbility = (SelectedAbility + abilities.Count - 1) % abilities.Count;
-          if (Input.GetKeyDown(KeyCode.Enter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
+          if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
             var ab = abilities[SelectedAbility];
             if (unit.Hp != null) {
               if (unit.Mp >= ab.cost) {
@@ -130,17 +131,17 @@ namespace Slagfall {
             }
           }
         }
-        if (Input.GetKeyDown(KeyCode.BackSpace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
+        if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
       } else if (CommandMenu == "Item") {
         var items = GetBattleItems();
         if (items.Count > 0) {
           if (Input.GetKeyDown(KeyCode.DownArrow)) SelectedItem = (SelectedItem + 1) % items.Count;
           if (Input.GetKeyDown(KeyCode.UpArrow)) SelectedItem = (SelectedItem + items.Count - 1) % items.Count;
-          if (Input.GetKeyDown(KeyCode.Enter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
+          if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E)) {
             ExecuteItem(unit, items[SelectedItem]);
           }
         }
-        if (Input.GetKeyDown(KeyCode.BackSpace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
+        if (Input.GetKeyDown(KeyCode.Backspace) || Input.GetMouseButtonDown(1)) CommandMenu = "Main";
       }
     }
 
@@ -339,7 +340,7 @@ namespace Slagfall {
     }
 
     public void OnGUI() {
-      if (Game.Instance.State != Game.StateType()) return;
+      if (Game.Instance == null || Game.Instance.State != Game.GameState.Battle) return;
       DrawBattleUI();
     }
 

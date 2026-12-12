@@ -52,20 +52,20 @@ namespace Slagfall
                 case MenuTab.Items:
                     if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) ItemIndex = (ItemIndex + 1) % Mathf.Max(1, ItemList().Count);
                     else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) ItemIndex = (ItemIndex + ItemList().Count - 1) % Mathf.Max(1, ItemList().Count);
-                    else if (e.keyCode == KeyCode.Enter || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) UseSelected();
+                    else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) UseSelected();
                     break;
                 case MenuTab.Gear:
                     if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) MemberIndex = Next(MemberIndex, 1);
                     else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) MemberIndex = Next(MemberIndex, -1);
                     else if (e.keyCode == KeyCode.Tab || e.keyCode == KeyCode.LeftArrow) GearSlot = (GearSlot + 2) % 4;
                     else if (e.keyCode == KeyCode.RightArrow) GearSlot = (GearSlot + 1) % 4;
-                    else if (e.keyCode == KeyCode.Enter || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) OpenOrbPicker();
+                    else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) OpenOrbPicker();
                     else if (e.keyCode == KeyCode.Delete || e.keyCode == KeyCode.Backspace) UnequipSlot();
                     break;
                 case MenuTab.Quest:
                     break;
                 case MenuTab.Save:
-                    if (e.keyCode == KeyCode.Enter || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) DoSave();
+                    if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.E || e.keyCode == KeyCode.Space) DoSave();
                     break;
             }
             if (handled && Tab != MenuTab.Quest) e.Use();
@@ -227,7 +227,7 @@ namespace Slagfall
             Gui.Text(x, by + 66, "WEAPON " + wName + "   ARMOUR " + aName, Mat.Font(12, false), new Color(0.7f, 0.85f, 0.95f));
             Gui.Text(x, by + 86, "ORB PORTS " + oA + " / " + oB, Mat.Font(12, false), new Color(0.7f, 0.85f, 0.95f));
             var abs = Db.AbilitiesFor(m);
-            string abText = abs.Count == 0 ? "none equipped" : string.Join(", ", abs.ToArray());
+            string abText = abs.Count == 0 ? "none equipped" : string.Join<string>(", ", abs.ConvertAll(a => a.name));
             Gui.Wrap(x, by + 106, w, 40, "BATTLE COMMANDS: " + abText, Mat.Font(12, false), new Color(0.9f, 0.75f, 0.45f));
         }
 
@@ -250,7 +250,7 @@ namespace Slagfall
                 GUI.Box(r, "");
                 GUI.color = Color.white;
                 if (GUI.Button(r, "", new GUIStyle())) { ItemIndex = i; UseSelected(); }
-                Gui.Text(r.x + 8, r.y + 4, it.name + "  x" + list[i].count, Mat.Font(13, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
+                Gui.Text((int)(r.x + 8), (int)(r.y + 4), it.name + "  x" + list[i].count, Mat.Font(13, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
                 Gui.Wrap(r.x + 240, r.y + 4, w - 250, 22, it.desc, Mat.Font(11, false), new Color(0.72f, 0.75f, 0.8f));
             }
             Gui.Text(x, iy + 9 * 28 + 6, "[Enter] use item on target hero", Mat.Font(11, false), new Color(0.6f, 0.65f, 0.72f));
@@ -271,7 +271,7 @@ namespace Slagfall
                 GUI.Box(r, "");
                 GUI.color = Color.white;
                 if (GUI.Button(r, "", new GUIStyle())) { MemberIndex = g.Party.Members.IndexOf(mem); GearSlot = 0; Sfx.Play("ui"); }
-                Gui.Text(r.x + 8, r.y + 4, hh.name + " Lv" + mem.level, Mat.Font(13, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
+                Gui.Text((int)(r.x + 8), (int)(r.y + 4), hh.name + " Lv" + mem.level, Mat.Font(13, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
                 i++;
             }
             int sy = y + i * 28 + 12;
@@ -285,7 +285,7 @@ namespace Slagfall
                 GUI.Box(r, "");
                 GUI.color = Color.white;
                 if (GUI.Button(r, "", new GUIStyle())) { GearSlot = s; Sfx.Play("ui"); }
-                Gui.Text(r.x + 8, r.y + 5, slotNames[s] + ": " + (slotIds[s] != null ? NameOf(slotIds[s]) : "empty"), Mat.Font(12, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
+                Gui.Text((int)(r.x + 8), (int)(r.y + 5), slotNames[s] + ": " + (slotIds[s] != null ? NameOf(slotIds[s]) : "empty"), Mat.Font(12, sel), sel ? new Color(0.95f, 0.8f, 0.4f) : Color.white);
             }
             int px = x + 320;
             var options = OptionsFor(m, GearSlot);
@@ -298,7 +298,7 @@ namespace Slagfall
                 GUI.Box(r, "");
                 GUI.color = Color.white;
                 if (GUI.Button(r, "", new GUIStyle())) { EquipOption(m, GearSlot, options[o]); OrbIndex = o; }
-                Gui.Text(r.x + 8, r.y + 4, options[o], Mat.Font(11, false), new Color(0.8f, 0.84f, 0.88f));
+                Gui.Text((int)(r.x + 8), (int)(r.y + 4), options[o], Mat.Font(11, false), new Color(0.8f, 0.84f, 0.88f));
             }
             Gui.Text(px, sy + 22 + 8 * 26 + 4, "[Del] unequip slot   [Enter] equip", Mat.Font(11, false), new Color(0.6f, 0.65f, 0.72f));
         }
@@ -331,7 +331,7 @@ namespace Slagfall
             if (it.hp != 0) parts.Add("HP " + (it.hp > 0 ? "+" : "") + it.hp);
             if (it.mp != 0) parts.Add("MP " + (it.mp > 0 ? "+" : "") + it.mp);
             if (it.spd != 0) parts.Add("SPD " + (it.spd > 0 ? "+" : "") + it.spd);
-            return parts.Count == 0 ? "" : string.Join("  ", parts.ToArray());
+            return parts.Count == 0 ? "" : string.Join<string>("  ", parts.ToArray());
         }
 
         public static string OrbLine(OrbDef ob)
@@ -351,7 +351,7 @@ namespace Slagfall
             if (ob.hp != 0) parts.Add("HP " + (ob.hp > 0 ? "+" : "") + ob.hp);
             if (ob.mp != 0) parts.Add("MP " + (ob.mp > 0 ? "+" : "") + ob.mp);
             if (ob.spd != 0) parts.Add("SPD " + (ob.spd > 0 ? "+" : "") + ob.spd);
-            return string.Join("  ", parts.ToArray());
+            return string.Join<string>("  ", parts.ToArray());
         }
 
         public static void EquipOption(HeroState m, int slot, string option)

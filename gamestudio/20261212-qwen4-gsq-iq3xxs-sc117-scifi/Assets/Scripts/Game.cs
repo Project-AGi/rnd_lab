@@ -29,6 +29,7 @@ namespace Slagfall
 
         public static GameState ExploreState { get { return GameState.Exploration; } }
 
+        void Awake() { Init(); }
         public void Init()
         {
             if (Instance != null && Instance != this) { Destroy(this); return; }
@@ -41,10 +42,13 @@ namespace Slagfall
             Player = FindObjectOfType<PlayerController>();
             if (Player == null) Player = CreatePlayer();
 
+            var existing = GameObject.Find("GameCamera");
+            if (existing != null) DestroyImmediate(existing);
             var camGo = new GameObject("GameCamera");
             Cam = camGo.AddComponent<CameraController>();
             Cam.Target = Player.transform;
             var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<AudioListener>();
             cam.nearClipPlane = 0.2f;
             cam.farClipPlane = 400f;
             cam.fieldOfView = 55f;
@@ -59,9 +63,8 @@ namespace Slagfall
             Quest.Init();
 
             BattleArena = FindBattleArena();
-            var gm = gameObject.AddComponent<Game>();
-            BattleScript = gameObject.AddComponent<Battle>();
-            HudUI = gameObject.AddComponent<Hud>();
+            BattleScript = GetComponent<Battle>() ?? gameObject.AddComponent<Battle>();
+            HudUI = GetComponent<Hud>() ?? gameObject.AddComponent<Hud>();
 
             State = GameState.Exploration;
             LoadGame();
@@ -164,7 +167,7 @@ namespace Slagfall
             else if (State == GameState.Exploration && Input.GetKeyDown(KeyCode.Q))
             {
                 MenuUi.Open();
-                MenuUi.Tab = MenuUi.MenuTab.Items;
+                MenuUi.Tab = MenuTab.Items;
             }
         }
 

@@ -7,9 +7,9 @@ namespace Slagfall {
     public int CoresCollected;
     public bool BossDown;
     public bool BossPending;
+    public bool SentinelDown => Stage == QuestStage.Complete;
     public string Objective;
-
-    public void Init() {
+    public void Init() { 
       Stage = QuestStage.NotStarted;
       CoresCollected = 0;
       BossDown = false;
@@ -64,6 +64,7 @@ namespace Slagfall {
       UpdateObjective();
     }
 
+    public void OnBattleWon() { UpdateObjective(); }
     public void Evaluate() { UpdateObjective(); }
 
     void UpdateObjective() {
