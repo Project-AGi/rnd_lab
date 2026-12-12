@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swift — murmuration</title>
+<style>
+  :root {
+    --bg: #07080c;
+    --ink: #dfe4ee;
+    --dim: #6b7385;
+    --accent: #8fb4ff;
+    --panel: rgba(12, 14, 20, 0.72);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    overflow: hidden;
+  }
+  #sky { position: fixed; inset: 0; display: block; cursor: crosshair; }
+
+  #panel {
+    position: fixed; top: 14px; left: 14px; width: 268px;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    user-select: none;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  #panel.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+  #panel h1 {
+    font-size: 14px; margin: 0 0 2px; letter-spacing: 0.5px;
+  }
+  #panel .sub { color: var(--dim); margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+  .row label { flex: 0 0 92px; color: var(--dim); }
+  .row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .row .val { flex: 0 0 42px; text-align: right; color: var(--ink); }
+  .btns { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  button {
+    background: rgba(143,180,255,0.12);
+    color: var(--ink);
+    border: 1px solid rgba(143,180,255,0.3);
+    border-radius: 6px; padding: 5px 9px; font: inherit; font-size: 11px;
+    cursor: pointer;
+  }
+  button.on { background: rgba(143,180,255,0.32); }
+  button:hover { background: rgba(143,180,255,0.22); }
+  #hud {
+    position: fixed; bottom: 12px; left: 14px;
+    color: var(--dim); font-size: 11px; user-select: none;
+  }
+  #toggle {
+    position: fixed; top: 14px; left: 14px; z-index: 5;
+    display: none;
+  }
+  #panel.hidden ~ #toggle { display: block; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div id="panel">
+  <h1>swift</h1>
+  <div class="sub">a murmuration engine</div>
+
+  <div class="row"><label>birds</label><input id="count" type="range" min="20" max="800" step="10" value="220"><span class="val"></span></div>
+  <div class="row"><label>perception</label><input id="perception" type="range" min="20" max="140" step="1" value="55"><span class="val"></span></div>
+  <div class="row"><label>separation</label><input id="sep_weight" type="range" min="0" max="3" step="0.05" value="1.6"><span class="val"></span></div>
+  <div class="row"><label>alignment</label><input id="ali_weight" type="range" min="0" max="3" step="0.05" value="1.0"><span class="val"></span></div>
+  <div class="row"><label>cohesion</label><input id="coh_weight" type="range" min="0" max="3" step="0.05" value="0.9"><span class="val"></span></div>
+  <div class="row"><label>speed</label><input id="max_speed" type="range" min="1" max="8" step="0.1" value="3.4"><span class="val"></span></div>
+  <div class="row"><label>predator fear</label><input id="predator_avoid" type="range" min="0" max="6" step="0.1" value="2.6"><span class="val"></span></div>
+  <div class="row"><label>wind</label><input id="wind" type="range" min="-0.1" max="0.1" step="0.005" value="0"><span class="val"></span></div>
+
+  <div class="btns">
+    <button id="follow" class="on">predator: cursor</button>
+    <button id="clear">clear predator</button>
+    <button id="hide">hide</button>
+  </div>
+</div>
+<button id="toggle">panel</button>
+
+<div id="hud"></div>
+
+<script>
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+const hud = document.getElementById('hud');
+
+// World size the engine simulates in; we map it onto the canvas.
+const WORLD = { w: 1000, h: 620 };
+let sx = 1, sy = 1;           // world -> canvas scale
+let W = 0, H = 0;             // canvas size in device px
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = canvas.width = Math.floor(innerWidth * dpr);
+  H = canvas.height = Math.floor(innerHeight * dpr);
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  sx = W / WORLD.w;
+  sy = H / WORLD.h;
+  // wipe to solid so trails restart cleanly
+  ctx.fillStyle = '#07080c';
+  ctx.fillRect(0, 0, W, H);
+}
+addEventListener('resize', resize);
+resize();
+
+// Keep the previous position of each bird so we can draw a velocity streak.
+let prev = new Map();          // id -> [x, y] in world coords
+
+function drawFrame(frame) {
+  // Fading trail: lay a translucent veil over last frame.
+  ctx.fillStyle = 'rgba(7, 8, 12, 0.18)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Birds as short streaks from their previous position to now.
+  ctx.lineCap = 'round';
+  for (const p of frame.birds) {
+    const x = p[0] * sx, y = p[1] * sy;
+    const px = prev.get(p[2]);
+    if (px) {
+      ctx.strokeStyle = 'rgba(200, 214, 240, 0.9)';
+      ctx.lineWidth = Math.max(1, 1.4 * (W / 1200));
+      ctx.beginPath();
+      ctx.moveTo(px[0] * sx, px[1] * sy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    prev.set(p[2], [p[0], p[1]]);
+  }
+  // Drop stale ids (population shrank).
+  const seen = new Set(frame.birds.map(b => b[2]));
+  for (const id of prev.keys()) if (!seen.has(id)) prev.delete(id);
+
+  // Predator as a small ring.
+  if (frame.predator) {
+    const x = frame.predator[0] * sx, y = frame.predator[1] * sy;
+    ctx.strokeStyle = 'rgba(255, 120, 120, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+// --- control panel: sliders POST /params on change --------------------------
+const sliders = [...document.querySelectorAll('input[type=range]')];
+function postParams(patch) {
+  fetch('/params', { method: 'POST', body: JSON.stringify(patch) });
+}
+for (const s of sliders) {
+  const val = s.parentElement.querySelector('.val');
+  val.textContent = s.value;
+  const key = s.id;
+  const evt = (key === 'count') ? 'change' : 'input';
+  s.addEventListener(evt, () => {
+    val.textContent = s.value;
+    postParams({ [key]: parseFloat(s.value) });
+  });
+}
+
+// --- predator: follow the cursor, or clear it ------------------------------
+let follow = true;
+const followBtn = document.getElementById('follow');
+followBtn.addEventListener('click', () => {
+  follow = !follow;
+  followBtn.classList.toggle('on', follow);
+  if (!follow) postPredator(null);
+});
+function postPredator(pos) { fetch('/predator', { method: 'POST', body: JSON.stringify({ pos }) }); }
+addEventListener('mousemove', (e) => {
+  if (!follow) return;
+  postPredator([e.clientX / sx, e.clientY / sy]);
+});
+document.getElementById('clear').addEventListener('click', () => postPredator(null));
+document.getElementById('hide').addEventListener('click', () =>
+  document.getElementById('panel').classList.add('hidden'));
+document.getElementById('toggle').addEventListener('click', () =>
+  document.getElementById('panel').classList.remove('hidden'));
+
+// --- the frame stream ------------------------------------------------------
+let fpsCount = 0, fpsLast = performance.now();
+const es = new EventSource('/stream');
+es.onmessage = (ev) => {
+  const frame = JSON.parse(ev.data);
+  // tag positions with a stable id = index for streak tracking
+  frame.birds = frame.birds.map((p, i) => [p[0], p[1], i]);
+  drawFrame(frame);
+  fpsCount++;
+  const now = performance.now();
+  if (now - fpsLast >= 500) {
+    hud.textContent = `${(fpsCount * 1000 / (now - fpsLast)).toFixed(0)} fps · ${frame.birds.length} birds`;
+    fpsCount = 0; fpsLast = now;
+  }
+};
+es.onerror = () => { hud.textContent = 'stream closed — reload to reconnect'; };
+</script>
+</body>
+</html>
