@@ -5,6 +5,7 @@ using System.Collections.Generic;
 /// <summary>Procedural scene builder: constructs the whole arena from primitives.</summary>
 public static class SceneBuilder
 {
+    [MenuItem("Neon Drift/Build Scene")]
     public static void Build()
     {
         // Wipe existing scene objects (keep nothing)
@@ -54,8 +55,7 @@ public static class SceneBuilder
         floorGO.AddComponent<BoxCollider>();
         var floorFilter = floorGO.AddComponent<MeshFilter>();
         floorFilter.sharedMesh = CreatePlane(24f, 24f);
-        var floorMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        if (floorMat == null) floorMat = new Material(Shader.Find("Standard"));
+        var floorMat = new Material(Shader.Find("Standard"));
         floorMat.SetTexture("_BaseMap", TextureFactory.ArenaFloor(256));
         floorMat.SetTexture("_MainTex", TextureFactory.ArenaFloor(256));
         floorMat.SetFloat("_Smoothness", 0.2f);
@@ -102,8 +102,7 @@ public static class SceneBuilder
         float half = 12f;
         float thick = 0.5f;
         float height = 0.6f;
-        var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        if (mat == null) mat = new Material(Shader.Find("Standard"));
+        var mat = new Material(Shader.Find("Standard"));
         mat.SetColor("_BaseColor", new Color(0.1f, 0.9f, 1f));
         mat.SetColor("_EmissionColor", new Color(0.1f, 0.9f, 1f) * 2f);
         mat.SetFloat("_Smoothness", 0.8f);
