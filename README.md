@@ -91,7 +91,7 @@ See `docs/DESIGN.md` for the algorithm and the choices behind it, and
 ## Tests and measurements
 
 ```bash
-python -m pytest -q                 # 45 tests
+python -m pytest -q                 # 46 tests
 python tools/fuzz.py --scenarios 20000 --check-invariants
 python tools/bench.py
 ```

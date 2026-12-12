@@ -85,5 +85,5 @@ provably convergent and well tested than five half-working data structures.
 - (M7) `tools/fuzz.py` runs 20,000 random concurrent scenarios with invariants
   checked in about a second. `tools/bench.py` measures edits, merges and
   snapshot restore; numbers are in the README.
-- (M8) Final state: 45 tests passing (library + CLI end-to-end), fuzz clean, CLI round-trip works,
+- (M8) Final state: 46 tests passing (library + CLI end-to-end), fuzz clean, CLI round-trip works,
   docs written. Scope held to the plan — no cursors, no rich text, no GC.

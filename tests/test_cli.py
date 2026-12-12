@@ -86,3 +86,12 @@ def test_fuzz_subcommand(tmp_path):
     result = run("fuzz", "--scenarios", "50")
     assert result.returncode == 0
     assert "converged" in result.stdout
+
+
+def test_stats_reports_invariants(tmp_path):
+    target = tmp_path / "note.json"
+    run("new", str(target), "--text", "hello world")
+    result = run("stats", str(target))
+    assert result.returncode == 0
+    assert "invariants: ok" in result.stdout
+    assert "pending: 0" in result.stdout
