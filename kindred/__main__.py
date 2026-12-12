@@ -92,10 +92,10 @@ def cmd_merge(args: argparse.Namespace) -> int:
 
 def cmd_stats(args: argparse.Namespace) -> int:
     doc = _load(args.file)
-    stats = doc.stats()
     doc.check()
-    for key, value in stats.items():
+    for key, value in doc.stats().items():
         print(f"{key}: {value}")
+    print("invariants: ok")
     return 0
 
 
