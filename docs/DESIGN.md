@@ -85,7 +85,20 @@ text agreeing with the layout. It is O(n) and is not called during merges.
 It earned its place twice while building this: once when a snapshot silently
 resurrected a deleted character, and once when a sorting direction was wrong.
 
-## 7. What I would do next
+## 7. Performance, and what I decided not to do about it
+
+I tried caching the list of live nodes in the RGA, because insertion asks for
+it once per character and a walk is O(n) — which would make typing a word of
+length *m* into a document of length *n* cost O(n*m). The cache made typing
+*faster* in isolation but made the mixed edit/delete benchmark slightly worse,
+because every edit invalidates it and the invalidation costs more than the
+walk it saves. I removed it rather than keep a mechanism that does not pay.
+
+The honest summary: merges and snapshot restore are linear in the document and
+dominate the cost; single edits are cheap. That is the expected shape for a
+CRDT, and it is the trade I made deliberately.
+
+## 8. What I would do next
 
 * **Stable identity per character**, so a cursor can follow text across merges.
   Without it, `SharedText` converges but cannot tell you where the other
@@ -96,7 +109,7 @@ resurrected a deleted character, and once when a sorting direction was wrong.
   machines is left to JSON files, which is enough here and not enough for a
   real product.
 
-## 8. Testing strategy
+## 9. Testing strategy
 
 Unit tests per type, plus `tools/fuzz.py`: random concurrent edit sessions,
 random interleavings, and an assertion that every replica ends with the same

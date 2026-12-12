@@ -152,6 +152,7 @@ class RGA:
         return "".join(value for _id, value, tombstone in self.walk() if not tombstone)
 
     def live_ids(self) -> List[Stamp]:
+        """The ids of the visible nodes, in document order."""
         return [node_id for node_id, _value, tombstone in self.walk() if not tombstone]
 
     def node_at(self, index: int) -> Stamp:
