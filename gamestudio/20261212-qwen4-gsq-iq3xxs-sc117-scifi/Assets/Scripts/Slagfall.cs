@@ -349,7 +349,7 @@ namespace Slagfall
 
         public static void Write(SaveState s)
         {
-            try { System.IO.File.WriteAllText(Path, JsonUtility.ToJson(s, true)); } catch (Exception e) { Debug.Log("Save failed: " + e.Message); }
+            try { System.IO.File.WriteAllText(Path, UnityEngine.JsonUtility.ToJson(s, true)); } catch (Exception e) { Debug.Log("Save failed: " + e.Message); }
         }
 
         public static SaveState Read()
@@ -357,7 +357,7 @@ namespace Slagfall
             try
             {
                 if (!System.IO.File.Exists(Path)) return null;
-                SaveState s = JsonUtility.FromJson<SaveState>(System.IO.File.ReadAllText(Path));
+                SaveState s = UnityEngine.JsonUtility.FromJson<SaveState>(System.IO.File.ReadAllText(Path));
                 if (s == null || s.party == null || s.party.Count == 0) return null;
                 return s;
             }
@@ -426,7 +426,7 @@ namespace Slagfall
         { return Get("paint_" + key, c, 0.1f, 0.35f, Color.black, 0f); }
 
         public static Material Neon(string key, Color c, float power)
-        { return Get("neon_" + key + "_" + power.ToString("0.0"), 0f, 0.6f, c, power); }
+        { return Get("neon_" + key + "_" + power.ToString("0.0"), c, 0f, 0.6f, c, power); }
 
         public static Material Glass(string key, Color c)
         { return Get("glass_" + key, new Color(c.r, c.g, c.b, 0.35f), 0.2f, 0.95f, c * 0.35f, 1f); }
@@ -491,16 +491,16 @@ namespace Slagfall
 
         public static Material Floor(string key, Color a, Color b) { return Grime(key, a, b, 6); }
 
-        public static Font Font(int size, bool bold)
+        public static UnityEngine.Font Font(int size, bool bold)
         {
             string key = size + "_" + bold;
-            Font f;
+            UnityEngine.Font f;
             if (FontCache.TryGetValue(key, out f) && f != null) return f;
             f = null;
-            try { f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
-            if (f == null) { try { f = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch { } }
-            if (f == null) { try { f = Font.CreateDynamicFontFromOSFont(bold ? "Arial Bold" : "Arial", size); } catch { } }
-            if (f == null) f = Font.CreateDynamicFontFromOSFont("Courier New", size);
+            try { f = Resources.GetBuiltinResource<UnityEngine.Font>("LegacyRuntime.ttf"); } catch { }
+            if (f == null) { try { f = Resources.GetBuiltinResource<UnityEngine.Font>("Arial.ttf"); } catch { } }
+            if (f == null) { try { f = UnityEngine.Font.CreateDynamicFontFromOSFont(bold ? "Arial Bold" : "Arial", size); } catch { } }
+            if (f == null) f = UnityEngine.Font.CreateDynamicFontFromOSFont("Courier New", size);
             FontCache[key] = f;
             return f;
         }
@@ -587,7 +587,7 @@ namespace Slagfall
             float[] d = new float[n];
             for (int i = 0; i < n; i++)
             {
-                int idx = i / Mathf.Max(1, (int)(rate * per));
+                int idx = Mathf.Min(notes.Length - 1, i / Mathf.Max(1, (int)(rate * per)));
                 float t = (float)(i % Mathf.Max(1, (int)(rate * per))) / rate;
                 float env = Mathf.Cos(Mathf.PI * 0.5f * (float)(i % Mathf.Max(1, (int)(rate * per))) / (rate * per));
                 d[i] = (Mathf.Sin(2f * Mathf.PI * notes[idx] * t) * 0.5f + Mathf.Sin(4f * Mathf.PI * notes[idx] * t) * 0.18f) * env * 0.5f;

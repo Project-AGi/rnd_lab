@@ -7,11 +7,10 @@ namespace Slagfall.Editor {
     [MenuItem("Slagfall/Build Vertical Slice Scene")]
     public static void Build() {
       // Clear existing scene
-      foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>()) {
-        if (go.scene.IsValid() && GameObject.IsDestroyed(go) == false) {
-          if (go != null) Object.DestroyImmediate(go);
-        }
-      }
+      var old = GameObject.Find("Slagfall");
+      if (old != null) Object.DestroyImmediate(old);
+      foreach (var c in GameObject.FindObjectsOfType<CameraController>())
+        Object.DestroyImmediate(c.gameObject);
       Db.Init();
       var root = new GameObject("Slagfall");
       // Lighting + atmosphere
@@ -123,16 +122,16 @@ namespace Slagfall.Editor {
 
     static void BuildFactory(GameObject world) {
       // Reactor/factory: large machinery, pipes, emissive cores
-      var base = GameObject.CreatePrimitive(PrimitiveType.Cube);
-      base.name = "FactoryBase";
-      base.transform.SetParent(world.transform);
-      base.transform.position = new Vector3(30f, 4f, -20f);
-      base.transform.localScale = new Vector3(20f, 8f, 20f);
-      base.GetComponent<MeshRenderer>().sharedMaterial = Mat.Metal("factory", new Color(0.2f,0.19f,0.2f), 0.6f);
+      var factoryBase = GameObject.CreatePrimitive(PrimitiveType.Cube);
+      factoryBase.name = "FactoryBase";
+      factoryBase.transform.SetParent(world.transform);
+      factoryBase.transform.position = new Vector3(30f, 4f, -20f);
+      factoryBase.transform.localScale = new Vector3(20f, 8f, 20f);
+      factoryBase.GetComponent<MeshRenderer>().sharedMaterial = Mat.Metal("factory", new Color(0.2f,0.19f,0.2f), 0.6f);
       // Reactor core (glowing)
       var core = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
       core.name = "ReactorCore";
-      core.transform.SetParent(base.transform);
+      core.transform.SetParent(factoryBase.transform);
       core.transform.localPosition = new Vector3(0f, 0.6f, 0f);
       core.transform.localScale = new Vector3(3f, 4f, 3f);
       core.GetComponent<MeshRenderer>().sharedMaterial = Mat.Neon("core", new Color(0.9f,0.5f,0.1f), 4f);
@@ -147,7 +146,7 @@ namespace Slagfall.Editor {
       for (int i = 0; i < 3; i++) {
         var stack = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         stack.name = "Stack"+i;
-        stack.transform.SetParent(base.transform);
+        stack.transform.SetParent(factoryBase.transform);
         stack.transform.localPosition = new Vector3(-6f + i*6f, 1.2f, -6f);
         stack.transform.localScale = new Vector3(1.5f, 6f, 1.5f);
         stack.GetComponent<MeshRenderer>().sharedMaterial = Mat.Metal("stack"+i, new Color(0.22f,0.21f,0.2f), 0.5f);
@@ -156,7 +155,7 @@ namespace Slagfall.Editor {
       for (int i = 0; i < 4; i++) {
         var pipe = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         pipe.name = "Pipe"+i;
-        pipe.transform.SetParent(base.transform);
+        pipe.transform.SetParent(factoryBase.transform);
         pipe.transform.localPosition = new Vector3(-8f + i*5f, 0.3f, 8f);
         pipe.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         pipe.transform.localScale = new Vector3(0.4f, 8f, 0.4f);
@@ -211,7 +210,7 @@ namespace Slagfall.Editor {
     static void BuildPlayer(GameObject world) {
       var player = new GameObject("Player");
       player.transform.SetParent(world.transform);
-      player.transform.position = new Vector3(-25f, 1f, 15f);
+      player.transform.position = new Vector3(-18f, 1f, 8f);
       var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
       body.name = "Body";
       body.transform.SetParent(player.transform);

@@ -10,6 +10,7 @@ namespace Slagfall {
     private Rigidbody _rb;
     private CharacterController _cc;
 
+    void Awake() { Init(); }
     public void Init() {
       _cc = GetComponent<CharacterController>();
       if (_cc == null) _cc = gameObject.AddComponent<CharacterController>();
@@ -23,7 +24,7 @@ namespace Slagfall {
     }
 
     void Update() {
-      if (Game.Instance == null || Game.Instance.State != Game.StateType()) return;
+      if (Game.Instance == null || Game.Instance.State != Game.GameState.Exploration) return;
       float h = Input.GetAxisRaw("Horizontal");
       float v = Input.GetAxisRaw("Vertical");
       float run = Input.GetKey(KeyCode.LeftShift) ? RunSpeed : MoveSpeed;

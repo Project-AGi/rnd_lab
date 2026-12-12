@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Slagfall {
   public class Hud : MonoBehaviour {
+    public float LocationFlash;
     public void Draw() {
       if (Game.Instance == null) return;
       // Party HUD
@@ -25,7 +26,7 @@ namespace Slagfall {
       // Credits
       Gui.Text(Screen.width - 150, 20, "Credits: " + Game.Instance.Inv.Credits, Mat.Font(14, true), new Color(0.3f,0.9f,0.5f));
       // Menu overlay
-      if (Game.Instance.State == Game.StateType()) {
+      if (Game.Instance.State == Game.GameState.Menu) {
         DrawMenu();
       }
       // Dialogue
@@ -70,12 +71,13 @@ namespace Slagfall {
         Sfx.Play("ui");
       }
       if (Gui.Button(x + 20, y + boxH - 40, 100, 30, "Close")) {
-        Game.Instance.State = Game.StateType();
+        Game.Instance.State = Game.GameState.Exploration;
       }
     }
   }
 
   public static class Gui {
+    public static void Panel(int x, int y, int w, int h, string title, Color accent) { Box(x, y, w, h, new Color(0.05f,0.07f,0.1f,0.95f), accent); Text(x + 14, y + 10, title, Mat.Font(16, true), accent); }
     public static void Box(int x, int y, int w, int h, Color fill, Color border) {
       Color old = GUI.color;
       GUI.color = fill;
@@ -92,6 +94,8 @@ namespace Slagfall {
       GUI.color = old;
     }
 
+    public static void Text(float x, float y, string text, Font font, Color color) { Text((int)x, (int)y, text, font, color); }
+    public static void Wrap(float x, float y, int w, int h, string text, Font font, Color color) { Wrap((int)x, (int)y, w, h, text, font, color); }
     public static void Wrap(int x, int y, int w, int h, string text, Font font, Color color) {
       GUIStyle style = new GUIStyle();
       style.font = font;
@@ -100,6 +104,7 @@ namespace Slagfall {
       GUI.Label(new Rect(x, y, w, h), text, style);
     }
 
+    public static void Bar(float x, float y, int w, int h, int value, int max, Color color) { Bar((int)x, (int)y, w, h, value, max, color); }
     public static void Bar(int x, int y, int w, int h, int value, int max, Color color) {
       float pct = max > 0 ? (float)value / max : 0f;
       GUI.color = new Color(0.1f,0.1f,0.12f);

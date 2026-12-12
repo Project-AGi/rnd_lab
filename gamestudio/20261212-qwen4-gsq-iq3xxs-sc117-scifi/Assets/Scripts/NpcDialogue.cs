@@ -9,7 +9,7 @@ namespace Slagfall {
     public void Talk() {
       if (Game.Instance == null) return;
       _inDialogue = true;
-      Game.Instance.State = Game.StateType();
+      Game.Instance.State = Game.GameState.Dialogue;
       Sfx.Play("blip");
       if (npcId == "dask") DaskDialogue();
       else if (npcId == "scavenger") ScavengerDialogue();
@@ -73,7 +73,7 @@ namespace Slagfall {
       Gui.Text(x + boxW - 120, y + boxH - 20, "[E] close", Mat.Font(12, false), new Color(0.6f,0.6f,0.7f));
       if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) {
         Close();
-        if (Game.Instance != null) Game.Instance.State = Game.StateType();
+        if (Game.Instance != null) Game.Instance.State = Game.GameState.Exploration;
       }
     }
   }

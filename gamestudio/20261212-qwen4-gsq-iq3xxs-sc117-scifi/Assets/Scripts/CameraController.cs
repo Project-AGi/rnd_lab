@@ -12,9 +12,10 @@ namespace Slagfall {
     private float _orbitAngle;
     private float _zoom = 12f;
 
+    public void Snap() { if (Target != null) { transform.position = Target.position + new Vector3(0f, Height, -Distance); transform.LookAt(Target.position + Vector3.up * 1.5f); } }
     void Update() {
       if (Target == null) return;
-      if (Game.Instance != null && Game.Instance.State != Game.StateType()) return;
+      if (Game.Instance != null && Game.Instance.State != Game.GameState.Exploration) return;
       // Orbit with mouse or keys
       if (Input.GetKey(KeyCode.Comma)) _orbitAngle -= OrbitSpeed * Time.deltaTime;
       if (Input.GetKey(KeyCode.Period)) _orbitAngle += OrbitSpeed * Time.deltaTime;
