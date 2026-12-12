@@ -107,6 +107,7 @@ class SharedText:
             self.ops[stamp] = op
             self._apply(op)
             self._flush()
+            stamps.append(stamp)
             parent = stamp
         return stamps
 

@@ -221,3 +221,19 @@ def test_version_is_the_greatest_stamp():
     doc, _ = make("abc", "laptop")
     assert doc.version() == (3, "laptop")
     assert SharedText("empty").version() == (0, "")
+
+
+def test_insert_returns_the_stamps_it_created():
+    doc, _ = make("abc", "laptop")
+    stamps = doc.insert(1, "XY")
+    assert len(stamps) == 2
+    assert doc.text == "aXYbc"
+    assert set(stamps) <= set(doc.ops)
+    assert all(doc.ops[stamp]["src"] == "laptop" for stamp in stamps)
+
+
+def test_delete_returns_the_stamp_of_the_deletion():
+    doc, _ = make("abc", "laptop")
+    stamp = doc.delete(1)
+    assert doc.ops[stamp]["deleted"] is True
+    assert doc.text == "ac"

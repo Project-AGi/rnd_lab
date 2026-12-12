@@ -158,6 +158,8 @@ def build_parser() -> argparse.ArgumentParser:
     insert.add_argument("file")
     insert.add_argument("text")
     insert.add_argument("--index", type=int, default=None)
+    insert.add_argument("--node", default=None,
+                        help="replica id to record (defaults to the document's own)")
     insert.add_argument("--compact", action="store_true")
     insert.add_argument("--verbose", action="store_true")
     insert.set_defaults(func=cmd_insert)
