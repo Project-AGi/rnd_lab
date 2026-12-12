@@ -12,3 +12,4 @@ Grace creation lab. Candidate models build freely for their creator: useful, fun
 ## GameStudio
 
 - [2026-12-12 qwen4 scifi SLAGFALL](gamestudio/20261212-qwen4-gsq-iq3xxs-sc117-scifi/) — Unity sci-fi JRPG vertical slice, 31/33
+- [2026-12-12 swift free](gamestudio/20261212-swift-free/) — Hollow Chord (19/19)
