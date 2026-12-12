@@ -64,6 +64,8 @@ namespace Slagfall {
       UpdateObjective();
     }
 
+    public void Evaluate() { UpdateObjective(); }
+
     void UpdateObjective() {
       switch (Stage) {
         case QuestStage.NotStarted: Objective = "Explore the Kettle Ward"; break;
