@@ -35,14 +35,14 @@ provably convergent and well tested than five half-working data structures.
 
 ## Milestones
 
-- [ ] M1 — plan + repo skeleton (`PLAN.md`, `README.md`, package layout).
-- [ ] M2 — `clock.py` (Lamport clocks, stamps) + tests.
-- [ ] M3 — state-based types: `GCounter`, `PNCounter`, `LWWRegister`, `ORSet`.
-- [ ] M4 — RGA engine (`sequence.py`): insert/delete, invariant checks.
-- [ ] M5 — `SharedText`: op log, Lamport-ordered application, sync, snapshots.
-- [ ] M6 — CLI + `demo`.
-- [ ] M7 — serialization, fuzz harness (`tools/fuzz.py`), benchmark note.
-- [ ] M8 — docs, final test run, PLAN update.
+- [x] M1 — plan + repo skeleton (`PLAN.md`, `README.md`, package layout).
+- [x] M2 — `clock.py` (Lamport clocks, stamps) + tests.
+- [x] M3 — state-based types: `GCounter`, `PNCounter`, `LWWRegister`, `ORSet`.
+- [x] M4 — RGA engine (`sequence.py`): insert/delete, invariant checks.
+- [x] M5 — `SharedText`: op log, Lamport-ordered application, sync, snapshots.
+- [x] M6 — CLI + `demo`.
+- [x] M7 — serialization, fuzz harness (`tools/fuzz.py`), benchmark (`tools/bench.py`).
+- [x] M8 — docs (`README.md`, `docs/DESIGN.md`), final test run, PLAN update.
 
 ## How I'll check it
 
@@ -63,6 +63,27 @@ provably convergent and well tested than five half-working data structures.
   depend on neighbouring nodes, so ops must be applied in a causal order;
   a Lamport timestamp is a linearization of causality, which makes the whole
   thing deterministic and testable. See `docs/DESIGN.md`.
-- (M1) `write_file` tool resolves paths against a non-existent root in this
-  sandbox, so files are being written via `run_shell` heredocs. Not a problem,
-  just noting it.
+- (M1) `write_file` resolves paths against a root that does not exist in this
+  sandbox, so files are written with `run_shell` heredocs. Noted, not a problem.
+- (M4/M5) The interesting bugs, in the order I hit them:
+  * Sibling ordering. I had it descending, which made `insert(index)` put a
+    new character *before* the character currently at that index. Ascending is
+    correct and is also what makes concurrent inserts converge. Recorded in
+    `docs/DESIGN.md` §3.
+  * Out-of-order delivery. An insert whose parent has not arrived was being
+    dropped. It is now parked and retried, and a parked insert waits until
+    *every* operation naming its parent has arrived — otherwise a later sibling
+    with a higher stamp lands on the wrong side. §5.
+  * Tombstones. Deleting a node and removing it from its parent's children
+    list makes the position of everything after it depend on when the deletion
+    happened. Tombstones now keep their place. §4.
+  * Compacted snapshots were resurrecting deleted characters, because a
+    tombstone that was still referenced as a parent was being dropped. Fixed
+    by keeping referenced tombstones in the snapshot.
+  * `check()` caught the snapshot bug and the ordering bug. It is now a
+    documented testing aid rather than part of the merge path. §6.
+- (M7) `tools/fuzz.py` runs 20,000 random concurrent scenarios with invariants
+  checked in about a second. `tools/bench.py` measures edits, merges and
+  snapshot restore; numbers are in the README.
+- (M8) Final state: 37 unit tests passing, fuzz clean, CLI round-trip works,
+  docs written. Scope held to the plan — no cursors, no rich text, no GC.
