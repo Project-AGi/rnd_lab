@@ -53,6 +53,8 @@ public class GameManager : MonoBehaviour
             go.AddComponent<AudioManager>();
         }
         AudioManager.Instance.SetVolume(volume);
+        if (GetComponent<Hud>() == null) gameObject.AddComponent<Hud>();
+        if (Camera.main != null && Camera.main.GetComponent<ScreenShake>() == null) Camera.main.gameObject.AddComponent<ScreenShake>();
         EnterMenu();
     }
 
