@@ -1,0 +1,84 @@
+kloise gallery
+Regenerate with: python3 tools/gallery.py
+Each line records the exact parameters that produced the frame.
+
+01-press-grace.png  press  'grace'
+    the baseline: type on paper with fibre, printed once
+    params={'size': 304.6, 'seed': 1, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 1000, 'height': 420}
+
+02-press-double.png  press  'again'
+    the same line struck twice; the ink compounds
+    params={'size': 310.2, 'seed': 2, 'ink': 0.8, 'fiber': 0.015}
+    sheet={'width': 1000, 'height': 420, 'double_strike': True}
+
+03-press-bleed.png  press  'soft'
+    ink left to spread in the fibre, edges darkened
+    params={'size': 462.5, 'seed': 3, 'ink': 0.9, 'fiber': 0.02}
+    sheet={'width': 1000, 'height': 420, 'bleed': 2.0, 'vignette': 0.1}
+
+04-rain-let-go.png  rain  'let go'
+    letters leave the baseline and thin as they fall
+    params={'size': 96, 'seed': 4, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 620, 'spread': 1.0, 'drift': 0.6, 'thinning': 0.7}
+
+05-rain-heavy.png  rain  'gravity'
+    a longer fall, with more of the ink lost on the way down
+    params={'size': 72, 'seed': 9, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 620, 'spread': 1.0, 'drift': 1.0, 'thinning': 0.9}
+
+06-water-still.png  water  'still'
+    a word above a waterline and its reflection below
+    params={'size': 110, 'seed': 5, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 520, 'waterline': 0.55, 'squash': 0.75, 'wobble': 6.0, 'fade': 0.55}
+
+07-water-rough.png  water  'ripple'
+    the same, on rough water: the reflection barely survives
+    params={'size': 110, 'seed': 6, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 520, 'waterline': 0.5, 'squash': 0.7, 'wobble': 13.0, 'fade': 0.75}
+
+08-decay-almost.png  decay  'almost'
+    a line printed, then abraded from one end
+    params={'size': 110, 'seed': 7, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 300, 'amount': 0.45, 'direction': 'x', 'grain': 2.0}
+
+09-decay-far.png  decay  'gone'
+    most of the line is lost; what remains is a suggestion
+    params={'size': 110, 'seed': 8, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 300, 'amount': 0.8, 'direction': 'diag', 'grain': 3.0}
+
+10-swarm-orbit.png  swarm  'orbit'
+    letters on a circle, each facing away from it
+    params={'size': 72, 'seed': 10, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 560, 'curve': 'circle', 'rotate': True}
+
+11-swarm-wave.png  swarm  'wave'
+    letters riding a wave, rotated to its tangent
+    params={'size': 72, 'seed': 11, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 520, 'curve': 'wave', 'amplitude': 0.22, 'rotate': True}
+
+12-swarm-spiral.png  swarm  'spiral'
+    the line printed twice along a spiral
+    params={'size': 54, 'seed': 12, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 620, 'curve': 'spiral', 'rotate': True, 'repeat': 2}
+
+13-stack.png  stack  'first line\nsecond line\nthird line\nfourth line'
+    a column of lines, each fainter than the one above it
+    params={'size': 72, 'seed': 13, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 900, 'height': 620, 'leading': 1.35, 'fade': 0.75, 'align': 'centre'}
+
+14-specimen.png  specimen  'grace'
+    the same word under every marking operation the sheet supports
+    params={'size': 80, 'seed': 13, 'ink': 0.95, 'fiber': 0.015}
+    sheet={'width': 1000, 'height': 640, 'columns': 3, 'caption': 0.22}
+
+15-mono.png  press  'monospace'
+    a different font: the engine does not care which faces you bring
+    params={'size': 88, 'seed': 14, 'ink': 0.95, 'fiber': 0.015, 'font': 'dejavu-mono'}
+    sheet={'width': 1000, 'height': 420}
+
+16-serif.png  press  'serif'
+    the same machine, a serif face
+    params={'size': 378.4, 'seed': 15, 'ink': 0.95, 'fiber': 0.015, 'font': 'dejavu-serif'}
+    sheet={'width': 1000, 'height': 420}
+
